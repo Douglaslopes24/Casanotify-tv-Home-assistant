@@ -1,6 +1,14 @@
 # Validação — CasaNotify TV
 
-Última revisão da integração e dos aplicativos: 10/10/2026.
+Última conferência dos aplicativos: 14/10/2026 UTC.
+
+## Aplicativos 2.5.1 (código) — configurações, ícone e exclusão de conta
+
+92 testes Java e teste visual em Chromium (11 telas, claro/escuro, exclusão de conta) aprovados em 01/12/2026. APKs 2.5.1, testes DOM, testes Python/HA e aparelhos físicos **não** foram executados nesta revisão. [Relatório e limites](VERSAO_2_5.md).
+
+## Aplicativos 2.5.0 / integração 2.3.0
+
+90 testes Java, 124 testes Python, Ruff, testes DOM e navegação visual Chromium aprovados. Três APKs com assinatura original, permissões, classes, alinhamento e sons conferidos. [Relatório e limites](VERSAO_2_5.md). Os registros abaixo são históricos.
 
 ## Aplicativos 2.4.1 / integração 2.2.1 — segurança de rede
 

@@ -24,7 +24,7 @@ public final class ControlSession {
         if(result.optInt("status")==401&&!path.equals("/auth/login")&&!path.equals("/auth/register")&&resume())result=client.request(path,method,body,csrf);
         capture(result);
         if(result.optInt("status")==200){
-            if(path.equals("/auth/logout")||path.equals("/auth/password")){saveGrant("");csrf="";client.forgetSession();}
+            if(path.equals("/auth/logout")||path.equals("/auth/password")||path.equals("/auth/delete")){saveGrant("");csrf="";client.forgetSession();}
             if(path.equals("/auth/login")||path.equals("/auth/register")){JSONObject data=new JSONObject(body);if(!data.optBoolean("remember",false))saveGrant("");}
             if((path.equals("/auth/session")||path.equals("/auth/login")||path.equals("/auth/register"))&&!csrf.isEmpty())linkMirroring(false);
         }
