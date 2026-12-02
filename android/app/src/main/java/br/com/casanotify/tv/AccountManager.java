@@ -7,7 +7,7 @@ import org.json.*;
 public final class AccountManager {
     public interface Store { String read() throws Exception; void write(String s) throws Exception; void delete() throws Exception; }
     public interface Clock { long now(); }
-    public static final String TERMS_VERSION="2026-10-09";
+    public static final String TERMS_VERSION="2026-10-12";
     private final Store store; private final Clock clock;
     private int failures; private long blockedUntil;
     private final Map<String,Session> sessions=new LinkedHashMap<>();
@@ -79,6 +79,11 @@ public final class AccountManager {
         passwordPolicy(replacement);JSONObject a=account();Session verified=login(a.getString("username"),old);sessions.remove(verified.id);a=account();String salt=Base64.getEncoder().encodeToString(AuthCrypto.randomBytes(24));a.put("salt",salt).put("password_hash",AuthCrypto.hash(replacement,salt));a.remove("trusted_clients");store.write(a.toString());sessions.clear();
     }
     public synchronized void rename(String name)throws Exception{if(name.trim().isEmpty()||name.length()>60)throw new IllegalArgumentException("Nome inválido.");JSONObject a=account();a.put("display_name",name.trim());store.write(a.toString());}
+    /** Re-checks the owner's password with the normal lockout rules; used before destructive actions. No session is kept. */
+    public synchronized void verifyPassword(String password)throws Exception{
+        JSONObject a=account();if(a==null)throw new IllegalArgumentException("Não há conta para confirmar.");
+        sessions.remove(login(a.getString("username"),password).id);
+    }
     public synchronized void reset()throws Exception{store.delete();sessions.clear();failures=0;blockedUntil=0;}
     public static String cookie(Session s){return "__Host-casanotify="+s.id+"; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=43200";}
     public static String clearCookie(){return "__Host-casanotify=; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=0";}

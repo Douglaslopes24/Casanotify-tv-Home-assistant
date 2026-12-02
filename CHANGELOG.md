@@ -1,5 +1,24 @@
 # Histórico
 
+## Aplicativos 2.5.1 — 01/12/2026 (código; APKs ainda a compilar)
+
+- Novo ícone, abertura animada do painel, logotipo nas telas e banner de TV regenerado a partir de `android/branding/logo.svg`; tela de abertura nativa durante o carregamento.
+- Configurações: páginas **Permissões e conexão** e **Sobre** (versões, links, termos, licenças); termos de uso movidos para **Sobre**.
+- **Excluir conta** em Segurança, com senha e confirmação. Nova rota `POST /auth/delete` (API 3 inalterada): confere a senha com as regras de bloqueio, revoga as chaves de controle, apaga a conta local e limpa a sessão. Documentada em `android/API.md`.
+- Conexão: ao receber revogação da TV, o controle descarta apenas a chave inválida, mantém a identidade aprovada e pede um novo código de vínculo; a mensagem da TV indica o caminho correto.
+- Versão do aplicativo 2.5.1, versionCode 12 (`build.gradle`, `build_apk.py`, `verify_apks.py`, mDNS, `/api/status`). Integração HA permanece 2.3.0.
+- 92 testes Java e teste visual em Chromium (11 telas, claro/escuro) aprovados. APKs 2.5.1 não foram compilados nesta etapa; os instaladores em `downloads/` e `01-Instaladores/` seguem na 2.5.0. Limites em `docs/VERSAO_2_5.md`.
+
+## Aplicativos 2.5.0 e integração 2.3.0 — 12/10/2026
+
+- Início com Criar aviso, Aparência, Controle remoto e Atividades; demais páginas no menu ⋮. Minha marca passa a Personalização; busca de TV com botões Buscar e Manual.
+- Câmera RTSP manual independente, apenas vídeo e Liberar, sem alterar a fila de avisos. Automações continuam no HA.
+- Media3 1.11.1 com leitores RTP adicionais, seleção de decodificador, TCP/automático, buffer limitado e uma tentativa de recuperação por software. Reprodução depende dos codecs da TV.
+- Controle remoto pela chave e sessão CasaNotify existentes, sem outro pareamento; exige serviço opcional autorizado localmente na TV. Comandos limitados e chave de espelhamento isolada.
+- Som 1 a Som 16 no aplicativo e HA, sem mudar IDs ou áudio original.
+- API 3, control_protocol 2, 37 entidades, conta, vínculos e assinatura preservados. APK versionCode 11, termos de 12/10/2026. VPN permanece desativada.
+- Validação e limites em docs/VERSAO_2_5.md.
+
 ## Aplicativos 2.4.1 e integração 2.2.1 — 10/10/2026
 
 - Corrige atualização de IP do HA baseada apenas em mDNS/HTTP públicos: o endereço candidato precisa provar a identidade com certificado e chave já aprovados. Protege também contra sobrepor uma reconfiguração concorrente.
