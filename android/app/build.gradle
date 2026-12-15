@@ -22,7 +22,7 @@ android {
   signingConfigs { localRelease { storeFile rootProject.file(keys['storeFile']); storePassword keys['storePassword']; keyAlias keys['keyAlias']; keyPassword keys['keyPassword'] } }
  }
  androidResources { noCompress += 'mp3' }
- buildTypes { release { minifyEnabled false; if(keys['storeFile']) signingConfig signingConfigs.localRelease } }
+ buildTypes { release { minifyEnabled true; proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'; if(keys['storeFile']) signingConfig signingConfigs.localRelease } }
  compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
 }
 dependencies { implementation 'androidx.media3:media3-exoplayer-rtsp:1.11.1'; testImplementation 'junit:junit:4.13.2'; testImplementation 'org.json:json:20240303'; testImplementation 'org.conscrypt:conscrypt-openjdk-uber:2.5.2' }

@@ -17,7 +17,7 @@ public final class CameraPopup {
         if(!Settings.canDrawOverlays(context))return LanServer.Response.error(409,"Autorize aparecer sobre outros apps na TV.");
         close();android.util.DisplayMetrics metrics=new android.util.DisplayMetrics();windows.getDefaultDisplay().getRealMetrics(metrics);
         int margin=Ui.dp(context,24),width=Math.max(1,Math.min(Ui.dp(context,480),Math.min(metrics.widthPixels-2*margin,(metrics.heightPixels-2*margin-Ui.dp(context,56))*16/9)));
-        LinearLayout root=new LinearLayout(context);root.setOrientation(1);root.setBackgroundColor(Color.BLACK);
+        LinearLayout root=new LinearLayout(context);root.setOrientation(LinearLayout.VERTICAL);root.setBackgroundColor(Color.BLACK);
         FrameLayout frame=new FrameLayout(context);TextureView texture=new TextureView(context);frame.addView(texture,new FrameLayout.LayoutParams(-1,-1));
         TextView state=new TextView(context);state.setTextColor(Color.WHITE);state.setBackgroundColor(0xaa000000);state.setGravity(Gravity.CENTER);state.setPadding(margin,margin,margin,margin);frame.addView(state,new FrameLayout.LayoutParams(-1,-1));root.addView(frame,new LinearLayout.LayoutParams(width,width*9/16));
         Button release=new Button(context);release.setText("Liberar");release.setAllCaps(false);release.setTextColor(0xff142106);release.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xffa3e635));release.setOnClickListener(v->close());release.setOnKeyListener((v,key,event)->{if(key!=KeyEvent.KEYCODE_BACK)return false;if(event.getAction()==KeyEvent.ACTION_UP)close();return true;});root.addView(release,new LinearLayout.LayoutParams(-1,Ui.dp(context,56)));

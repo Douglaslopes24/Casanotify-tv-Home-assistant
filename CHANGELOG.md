@@ -7,6 +7,9 @@
 - **Excluir conta** em Segurança, com senha. Nova rota `POST /auth/delete`: revoga as chaves de controle e apaga a conta local; o vínculo do HA fica intacto.
 - Quando a TV revoga o celular, o app descarta só a chave antiga e pede um novo código.
 - Links do app e da integração apontam para este repositório.
+- APKs bem menores: TV de 3,5 MB para 1,2 MB; Controle e Celular de 3,5 MB para 0,6 MB. O build passou a usar o R8, que tira das bibliotecas o código que o app não usa, e os sons e o banner ficaram só na edição TV, a única que usa.
+- Android Lint sem erros nas três edições: TV declara que não precisa de tela de toque (exigência do Google TV) e a animação de busca da TV no celular não cria objetos a cada quadro.
+- Projeto Gradle volta a compilar no Android Studio (faltava `android.useAndroidX=true`).
 - versionCode 12, mesma assinatura. APKs compilados e verificados.
 
 ## 2.5.0 — apps / integração HA 2.3.0

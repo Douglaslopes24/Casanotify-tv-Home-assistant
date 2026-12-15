@@ -4,11 +4,13 @@ Três edições saem do mesmo código, todas com o pacote `br.com.casanotify.tv`
 
 | Edição | Pastas usadas | O que faz |
 |---|---|---|
-| `tv` | `app/src/main` + `app/src/tv` | Receptor: servidor HTTPS local, sobreposição, câmera, controle por acessibilidade |
+| `tv` | `app/src/main` + `app/src/tv` | Receptor: servidor HTTPS local, sobreposição, sons, câmera, controle por acessibilidade |
 | `control` | `main` + `companion` + `control` | Controle no celular (painel em WebView) |
 | `phone` | `main` + `companion` + `phone` | Controle + espelhamento das notificações do celular |
 
-O leitor de notificações (`PhoneNotificationService` e afins) só existe em `app/src/phone`, então não entra nos APKs TV e Controle.
+O leitor de notificações (`PhoneNotificationService` e afins) só existe em `app/src/phone`, então não entra nos APKs TV e Controle. Os sons e o banner ficam em `app/src/tv`, porque só a TV os usa.
+
+Para rodar o Android Lint: `gradle lintTvRelease lintControlRelease lintPhoneRelease` (precisa de `local.properties` com `sdk.dir`).
 
 ## Compilar
 
@@ -24,7 +26,7 @@ Os APKs saem em `android/build/`. O `storeFile` do `keystore.properties` é rela
 
 **A chave de assinatura não fica no repositório.** Guarde o keystore e o `keystore.properties` fora daqui. Sem a chave original o script gera outra, e o APK resultante não instala por cima da versão já instalada.
 
-O Media3 1.11.1 e suas dependências são baixados do Maven e conferidos pelo SHA-256 de `runtime-deps.lock.json`. Use `--dependency-cache /pasta` para reaproveitar os arquivos. O projeto Gradle também abre no Android Studio (variantes `tvRelease`, `controlRelease`, `phoneRelease`), mas os APKs publicados são feitos pelo script.
+O build passa pelo R8 (regras em `app/proguard-rules.pro`), que remove o código das bibliotecas que o app não usa. O código do app fica inteiro, sem ofuscação. Use `--no-shrink` para gerar sem o R8. O Media3 1.11.1 e suas dependências são baixados do Maven e conferidos pelo SHA-256 de `runtime-deps.lock.json`. Use `--dependency-cache /pasta` para reaproveitar os arquivos. O projeto Gradle também abre no Android Studio (variantes `tvRelease`, `controlRelease`, `phoneRelease`), mas os APKs publicados são feitos pelo script.
 
 ## Testes
 

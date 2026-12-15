@@ -10,7 +10,7 @@ import zipfile
 def prepare(root, build, cache):
     cache = pathlib.Path(cache)
     cache.mkdir(parents=True, exist_ok=True)
-    jars, resources, packages = [], [], []
+    jars, resources, packages, rules = [], [], [], []
     for item in json.loads((root / 'runtime-deps.lock.json').read_text()):
         target = cache / item['file']
         def valid():
@@ -29,6 +29,10 @@ def prepare(root, build, cache):
             jar = directory / 'classes.jar'
             jar.write_bytes(archive.read('classes.jar'))
             jars.append(jar)
+            if 'proguard.txt' in archive.namelist():
+                rule = directory / 'proguard.txt'
+                rule.write_bytes(archive.read('proguard.txt'))
+                rules.append(rule)
             manifest = ET.fromstring(archive.read('AndroidManifest.xml'))
             if manifest.get('package'):
                 packages.append(manifest.get('package'))
@@ -41,4 +45,4 @@ def prepare(root, build, cache):
                     path.write_bytes(archive.read(name))
         if (directory / 'res').exists():
             resources.append(directory / 'res')
-    return jars, resources, packages
+    return jars, resources, packages, rules

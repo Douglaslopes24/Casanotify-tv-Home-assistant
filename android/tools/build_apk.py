@@ -19,7 +19,7 @@ def variant_manifest(source, variant):
     return manifest
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('--sdk',default=os.getenv('ANDROID_HOME'));p.add_argument('--jdk',default=os.getenv('JAVA_HOME'));p.add_argument('--android-jar');p.add_argument('--build-tools');p.add_argument('--output');p.add_argument('--signing-properties');p.add_argument('--dependency-cache')
+    p=argparse.ArgumentParser();p.add_argument('--sdk',default=os.getenv('ANDROID_HOME'));p.add_argument('--jdk',default=os.getenv('JAVA_HOME'));p.add_argument('--android-jar');p.add_argument('--build-tools');p.add_argument('--output');p.add_argument('--signing-properties');p.add_argument('--dependency-cache');p.add_argument('--no-shrink',action='store_true',help='usa apenas D8, sem remover código não usado das bibliotecas')
     p.add_argument('--variant',choices=['tv','control','phone'],default='tv',help='tv: receptor sem acesso a notificações de outros apps; control: controle do celular; phone: controle com espelhamento opcional')
     a=p.parse_args();root=pathlib.Path(__file__).resolve().parents[1];build=root/'build/manual'/a.variant;build.mkdir(parents=True,exist_ok=True)
     if not a.jdk:p.error('Informe --jdk ou JAVA_HOME.')
@@ -34,21 +34,27 @@ def main():
         path=build/name
         if path.exists():shutil.rmtree(path)
         path.mkdir()
-    jars, resource_dirs, packages=prepare(root,build,pathlib.Path(a.dependency_cache) if a.dependency_cache else root/'build/dependencies')
+    jars, resource_dirs, packages, rules=prepare(root,build,pathlib.Path(a.dependency_cache) if a.dependency_cache else root/'build/dependencies')
     resource_dirs.append(source/'res')
     if (source.parent/a.variant/'res').exists():resource_dirs.append(source.parent/a.variant/'res')
     compiled=[]
     for i, directory in enumerate(resource_dirs):
         output=build/('resources-'+str(i)+'.zip');run(tools/'aapt2','compile','--dir',directory,'-o',output);compiled+=['-R',output]
     extra=['--extra-packages',':'.join(packages)] if packages else []
-    run(tools/'aapt2','link','-I',android,'--manifest',build/'AndroidManifest.xml','--java',build/'gen','--min-sdk-version','26','--target-sdk-version','35','--version-code','12','--version-name','2.5.1','--auto-add-overlay','-0','mp3',*extra,'-o',build/'resources.apk',*compiled)
+    run(tools/'aapt2','link','-I',android,'--manifest',build/'AndroidManifest.xml','--java',build/'gen','--min-sdk-version','26','--target-sdk-version','35','--version-code','12','--version-name','2.5.1','--auto-add-overlay','-0','mp3',*extra,'--proguard',build/'aapt-rules.pro','-o',build/'resources.apk',*compiled)
     sources=list((source/'java').rglob('*.java'))+list((source.parent/a.variant/'java').rglob('*.java'))+list((build/'gen').rglob('*.java'))
     if a.variant in ('control','phone'):sources+=list((source.parent/'companion/java').rglob('*.java'))
     compiler=[java/'bin/javac'] if (java/'bin/javac').exists() else [java/'bin/java','--module','jdk.compiler/com.sun.tools.javac.Main']
     run(*compiler,'-encoding','UTF-8','-source','8','-target','8','-classpath',os.pathsep.join(str(x) for x in [android]+jars),'-d',build/'classes',*sources)
     with zipfile.ZipFile(build/'classes.jar','w',zipfile.ZIP_DEFLATED) as z:
         for f in (build/'classes').rglob('*.class'):z.write(f,f.relative_to(build/'classes'))
-    run(java/'bin/java','-cp',tools/'lib/d8.jar','com.android.tools.r8.D8','--release','--lib',android,'--min-api','26','--output',build/'dex',build/'classes.jar',*jars)
+    if a.no_shrink:
+        run(java/'bin/java','-cp',tools/'lib/d8.jar','com.android.tools.r8.D8','--release','--lib',android,'--min-api','26','--output',build/'dex',build/'classes.jar',*jars)
+    else:
+        # R8 removes unused library code; app classes stay whole (some are loaded by name).
+        config=[]
+        for rule in [root/'app/proguard-rules.pro',build/'aapt-rules.pro',*rules]:config+=['--pg-conf',rule]
+        run(java/'bin/java','-cp',tools/'lib/d8.jar','com.android.tools.r8.R8','--release','--lib',android,'--min-api','26','--output',build/'dex','--pg-map-output',build/'mapping.txt',*config,build/'classes.jar',*jars)
     shutil.copyfile(build/'resources.apk',build/'unsigned.apk')
     with zipfile.ZipFile(build/'unsigned.apk','a',zipfile.ZIP_DEFLATED) as z:
         for f in (build/'dex').glob('*.dex'):z.write(f,f.name)

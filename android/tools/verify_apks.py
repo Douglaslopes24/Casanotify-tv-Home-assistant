@@ -54,10 +54,14 @@ def main():
                 assert b'CasaNotifyAndroidRemote240' in dex, 'Remote Keystore alias changed'
             sounds = json.loads((pathlib.Path(__file__).resolve().parents[2] / 'docs/SONS.json').read_text())
             assert len(sounds) == 10
-            for sound in sounds:
-                name = f'res/raw/{sound["id"]}.mp3'
-                assert archive.getinfo(name).compress_type == zipfile.ZIP_STORED, 'MediaPlayer needs uncompressed resources'
-                assert hashlib.sha256(archive.read(name)).hexdigest() == sound['sha256'], 'Sound bytes changed'
+            if edition == 'tv':
+                for sound in sounds:
+                    name = f'res/raw/{sound["id"]}.mp3'
+                    assert archive.getinfo(name).compress_type == zipfile.ZIP_STORED, 'MediaPlayer needs uncompressed resources'
+                    assert hashlib.sha256(archive.read(name)).hexdigest() == sound['sha256'], 'Sound bytes changed'
+            else:
+                # Only the TV plays alert sounds; the phone apps do not carry them.
+                assert not any(n.endswith('.mp3') for n in archive.namelist()), 'Sounds belong to the TV edition'
         if edition in ('tv', 'control'):
             for component in ('MirrorSender', 'MirrorRetryJob', 'MirrorBootReceiver', 'MirrorConnectionService'):
                 assert component not in manifest
@@ -112,7 +116,7 @@ def main():
             'sha256': hashlib.sha256(apk.read_bytes()).hexdigest(),
             'permissions': sorted(permissions),
             'signature_matches': True,
-            'original_uncompressed_sounds': len(sounds),
+            'sounds': len(sounds) if edition == 'tv' else 0,
         })
     print(json.dumps(results, ensure_ascii=False, indent=2))
 
