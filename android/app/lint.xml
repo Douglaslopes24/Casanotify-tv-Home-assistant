@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lint>
+    <!-- Media3 marca parte da API de RTSP como "instável"; o uso é intencional e a versão é fixa. -->
+    <issue id="UnsafeOptInUsageError">
+        <ignore path="src/main/java/br/com/casanotify/tv/RtspVideoPlayer.java" />
+    </issue>
+    <!-- Fixação do certificado da TV: aceita só o SHA-256 aprovado no vínculo, sem fallback. -->
+    <issue id="CustomX509TrustManager">
+        <ignore path="src/main/java/br/com/casanotify/tv/CertificatePin.java" />
+    </issue>
+</lint>
