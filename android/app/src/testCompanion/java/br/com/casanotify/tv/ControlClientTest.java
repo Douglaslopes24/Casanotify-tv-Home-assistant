@@ -13,6 +13,8 @@ public class ControlClientTest {
         for(String bad:new String[]{"https://192.168.0.10","host.example","127.0.0.1","224.0.0.1","192.168.0.256","192.168.0.1:8766","192.168.0.1/path"})try{ControlClient.ipv4(bad);fail(bad);}catch(IllegalArgumentException expected){}
         for(String bad:new String[]{"https://evil.example","//evil.example/path","/auth/confirm","/api/config?x=1","/api/../auth/login","/api/pair"})try{ControlClient.validate(bad,"POST","{}");fail(bad);}catch(IllegalArgumentException expected){}
         try{ControlClient.validate("/api/config","DELETE",null);fail();}catch(IllegalArgumentException expected){}
+        ControlClient.validate("/auth/delete","POST","{\"current\":\"fixture only\"}");
+        try{ControlClient.validate("/auth/delete","GET",null);fail();}catch(IllegalArgumentException expected){}
     }
     @Test public void cookiesStayNativeRedirectsBlockedAndCsrfSent()throws Exception{
         Reply[] last=new Reply[1];SSLSocketFactory tls=CertificatePin.socketFactory("a".repeat(64));ControlClient client=new ControlClient("192.168.0.10",tls,"fixture token",url->last[0]=new Reply(url));

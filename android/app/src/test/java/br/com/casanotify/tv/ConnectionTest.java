@@ -67,5 +67,13 @@ public class ConnectionTest {
   for(String field:new String[]{"device_id","tls_fingerprint","token"})assertFalse(TvIdentity.sameCredential(saved,new JSONObject(saved.toString()).put(field,"changed")));
   assertFalse(TvIdentity.sameCredential(saved,null));assertFalse(TvIdentity.sameCredential(null,saved));assertFalse(TvIdentity.sameCredential(new JSONObject(),new JSONObject()));
  }
+ @Test public void revokedKeyIsDroppedButApprovedIdentityStaysSoANewCodeCanPairAgain()throws Exception{
+  JSONObject saved=new JSONObject().put("device_id","tv-a").put("tls_fingerprint","a".repeat(64)).put("token","key-a").put("resume_token","resume-a").put("host","192.168.0.1");
+  JSONObject kept=TvIdentity.withoutCredential(saved);
+  assertFalse(kept.has("token"));assertFalse(kept.has("resume_token"));assertEquals("tv-a",kept.getString("device_id"));assertEquals("a".repeat(64),kept.getString("tls_fingerprint"));assertEquals("192.168.0.1",kept.getString("host"));
+  assertTrue(saved.has("token"));
+  JSONObject found=new JSONObject().put("device_id","tv-a").put("tls_fingerprint","a".repeat(64));
+  assertTrue(TvIdentity.same(kept,found));assertTrue(kept.optString("token").isEmpty());assertFalse(TvIdentity.sameCredential(kept,saved));
+ }
 
 }
